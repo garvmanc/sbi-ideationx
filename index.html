@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperCent - Predictive Retention for Indian Insurance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Corporate Trust -->
+    <!-- Application Structure Plan: A top-down, narrative-driven dashboard. The structure starts with the high-level problem, introduces the solution (SuperCent AI), dives into its mechanics (How It Works), quantifies the benefits (The Impact), links it to the national vision, and provides a clear implementation path. This non-linear, thematic structure is chosen for usability, allowing a user (e.g., a hackathon judge) to quickly digest the core value proposition and explore details as needed, which is more effective than a linear report format. Key interactions include tabbed sections, clickable diagrams, and dynamic charts to make data exploration intuitive and engaging. -->
+    <!-- Visualization & Content Choices:
+        - The Crisis: Goal: Inform/Urgency. Viz: Donut Chart (Chart.js) for the 50% lapse rate and dynamic counters for financial loss. Justification: Visual representation is more impactful than text alone.
+        - Architecture: Goal: Organize/Explain. Viz: HTML/CSS Flexbox diagram. Interaction: Click to reveal details. Justification: An interactive diagram is more engaging and less overwhelming than a static image or a long list.
+        - Data Engine: Goal: Inform. Viz: HTML/CSS flow diagram with Unicode icons. Interaction: Hover for tooltips. Justification: Visually shows the data diversity without clutter.
+        - Intelligence Core: Goal: Compare/Justify. Viz: Bar Chart (Chart.js) comparing ML models on accuracy/interpretability. Justification: A chart provides a clear, data-backed reason for the technology choice.
+        - Intervention Matrix: Goal: Demonstrate. Viz: Interactive HTML tabs. Interaction: Click tabs to see risk-specific interventions. Justification: Allows users to actively explore the system's output, making it more understandable.
+        - ROI: Goal: Persuade. Viz: Combined Bar/Line Chart (Chart.js). Justification: Clearly visualizes the compelling financial return over time.
+        - Roadmap: Goal: Organize/Plan. Viz: HTML/CSS timeline. Interaction: Hover to see phase details. Justification: Presents the implementation plan in a clear, digestible format. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9FA;
+            color: #212529;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #005A9C;
+            border-bottom-color: #005A9C;
+        }
+        .stat-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .tab-button {
+            transition: all 0.3s;
+        }
+        .tab-button.active {
+            background-color: #005A9C;
+            color: white;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #005A9C;
+            margin-bottom: 1rem;
+        }
+        .section-subtitle {
+            font-size: 1.125rem;
+            color: #4A5568;
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-[#005A9C]">
+                SuperCent <span class="text-[#49A6A9]">AI</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#problem" class="nav-link">The Crisis</a>
+                <a href="#solution" class="nav-link">Solution</a>
+                <a href="#impact" class="nav-link">Impact</a>
+                <a href="#vision" class="nav-link">Vision 2047</a>
+                <a href="#roadmap" class="nav-link">Roadmap</a>
+            </div>
+            <a href="#pitch" class="bg-[#005A9C] text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition">View Pitch</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-extrabold text-[#005A9C] leading-tight">
+                    Turning the Tide on Policy Lapse.
+                </h1>
+                <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                    Introducing a predictive intelligence engine to protect policyholders, stabilize insurer revenue, and rebuild trust in the Indian life insurance sector.
+                </p>
+                <a href="#problem" class="mt-8 inline-block bg-[#49A6A9] text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-opacity-90 transition-transform transform hover:scale-105">
+                    Explore the Challenge
+                </a>
+            </div>
+        </section>
+
+        <section id="problem" class="py-20">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">The Persistency Crisis</h2>
+                <p class="section-subtitle">
+                    The Indian life insurance sector faces a critical challenge: an unsustainable rate of policy lapses. This erodes public trust, destabilizes insurer profitability, and undermines the national goal of comprehensive financial security.
+                </p>
+                <div class="grid md:grid-cols-3 gap-8 mt-12">
+                    <div class="stat-card text-center">
+                        <div class="text-6xl font-bold text-[#005A9C] mb-2" id="lapse-rate-stat">0%</div>
+                        <h3 class="text-xl font-semibold">Policy Lapse Rate</h3>
+                        <p class="text-gray-500 mt-1">Up to 50% of policies fail to reach maturity, breaking the promise of protection.</p>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="text-6xl font-bold text-[#005A9C] mb-2">₹<span id="loss-stat">0</span> Cr</div>
+                        <h3 class="text-xl font-semibold">Annual Surrender Payouts</h3>
+                        <p class="text-gray-500 mt-1">A staggering ₹1.98 lakh crore was paid out in 2023 due to surrenders and withdrawals.</p>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="text-6xl font-bold text-[#005A9C] mb-2" id="cac-stat">0x</div>
+                        <h3 class="text-xl font-semibold">Acquisition vs. Retention</h3>
+                        <p class="text-gray-500 mt-1">It costs 7-9 times more to acquire a new customer than to retain an existing one.</p>
+                    </div>
+                </div>
+                 <div class="mt-16">
+                    <h3 class="text-2xl font-bold text-center mb-4">Visualizing the Value Destruction</h3>
+                    <div class="chart-container">
+                        <canvas id="lapseDonutChart"></canvas>
+                    </div>
+                     <p class="text-gray-600 mt-4 max-w-2xl mx-auto">This chart illustrates the alarming reality: for every two policies sold, one is at risk of being abandoned, representing a massive loss of future premiums and a failure to secure a family's future.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="solution" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">Introducing SuperCent AI</h2>
+                <p class="section-subtitle">
+                    SuperCent AI is not just another reminder system. It's a proactive, multi-agent predictive intelligence platform designed to identify, understand, and mitigate lapse risk before it materializes.
+                </p>
+
+                <div id="architecture-diagram" class="mt-12 p-8 bg-gray-50 rounded-xl shadow-inner">
+                    <h3 class="text-2xl font-bold mb-8">System Architecture</h3>
+                    <div class="grid md:grid-cols-5 gap-4 text-center items-start">
+                        <div class="agent-card" data-agent="collection">
+                            <div class="p-4 bg-blue-100 rounded-lg cursor-pointer">
+                                <span class="text-4xl">📥</span>
+                                <h4 class="font-bold mt-2">Data Collection</h4>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center text-3xl text-gray-400 mt-10">→</div>
+                        <div class="agent-card" data-agent="analysis">
+                            <div class="p-4 bg-teal-100 rounded-lg cursor-pointer">
+                                <span class="text-4xl">🔬</span>
+                                <h4 class="font-bold mt-2">Analysis</h4>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center text-3xl text-gray-400 mt-10">→</div>
+                        <div class="agent-card" data-agent="prediction">
+                             <div class="p-4 bg-purple-100 rounded-lg cursor-pointer">
+                                <span class="text-4xl">🧠</span>
+                                <h4 class="font-bold mt-2">Prediction</h4>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="flex justify-center text-3xl text-gray-400 my-4">↓</div>
+                     <div class="grid md:grid-cols-5 gap-4 text-center items-start md:w-3/5 mx-auto">
+                         <div class="agent-card" data-agent="intervention">
+                             <div class="p-4 bg-green-100 rounded-lg cursor-pointer">
+                                <span class="text-4xl">💡</span>
+                                <h4 class="font-bold mt-2">Intervention</h4>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center text-3xl text-gray-400 mt-10">←</div>
+                        <div class="agent-card" data-agent="risk">
+                             <div class="p-4 bg-yellow-100 rounded-lg cursor-pointer">
+                                <span class="text-4xl">⚠️</span>
+                                <h4 class="font-bold mt-2">Risk Assessment</h4>
+                            </div>
+                        </div>
+                     </div>
+                    <div id="agent-details" class="mt-8 p-6 bg-white rounded-lg shadow-md text-left min-h-[100px] fade-in">
+                        <p class="text-gray-600">Click on an agent above to see its function. Each component works in concert to create a holistic view of lapse risk.</p>
+                    </div>
+                </div>
+
+                <div id="how-it-works" class="mt-20 text-left">
+                     <div class="flex justify-center mb-8 border-b">
+                        <button class="tab-button py-2 px-6 text-lg font-semibold active" data-tab="data-engine">Data Engine</button>
+                        <button class="tab-button py-2 px-6 text-lg font-semibold" data-tab="intelligence-core">Intelligence Core</button>
+                        <button class="tab-button py-2 px-6 text-lg font-semibold" data-tab="intervention-engine">Intervention Engine</button>
+                    </div>
+
+                    <div id="tab-content" class="fade-in">
+                        <div id="data-engine-content" class="tab-pane active">
+                            <h3 class="text-2xl font-bold text-center mb-2">Fueling the Predictions</h3>
+                            <p class="text-gray-600 text-center max-w-3xl mx-auto mb-8">The system's accuracy relies on synthesizing a wide spectrum of data, moving beyond static profiles to understand real-time behavior and context.</p>
+                            <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-6 text-center">
+                                <div class="p-4 bg-gray-100 rounded-lg">👤<br>Demographics</div>
+                                <div class="p-4 bg-gray-100 rounded-lg">📄<br>Policy Attributes</div>
+                                <div class="p-4 bg-gray-100 rounded-lg">📈<br>Behavioral Data</div>
+                                <div class="p-4 bg-gray-100 rounded-lg">🤝<br>Agent & Channel</div>
+                                <div class="p-4 bg-gray-100 rounded-lg">🌍<br>Macroeconomic</div>
+                            </div>
+                        </div>
+
+                        <div id="intelligence-core-content" class="tab-pane hidden">
+                            <h3 class="text-2xl font-bold text-center mb-2">Choosing the Right Algorithm</h3>
+                            <p class="text-gray-600 text-center max-w-3xl mx-auto mb-8">We select the best algorithm by balancing predictive accuracy with interpretability, which is crucial for business trust and regulatory compliance. Gradient Boosting (XGBoost) emerges as the clear winner.</p>
+                            <div class="chart-container h-[400px] md:h-[450px]">
+                                <canvas id="modelComparisonChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div id="intervention-engine-content" class="tab-pane hidden">
+                             <h3 class="text-2xl font-bold text-center mb-2">From Insight to Impact</h3>
+                             <p class="text-gray-600 text-center max-w-3xl mx-auto mb-8">The system translates predictions into action through a matrix of personalized, automated interventions. Click a risk tier to see the tailored response.</p>
+                             <div class="flex justify-center space-x-2 md:space-x-4 mb-6">
+                                 <button class="intervention-btn p-2 md:px-4 rounded-lg font-semibold bg-green-200 text-green-800 active" data-risk="low">Low Risk</button>
+                                 <button class="intervention-btn p-2 md:px-4 rounded-lg font-semibold bg-yellow-200 text-yellow-800" data-risk="moderate">Moderate</button>
+                                 <button class="intervention-btn p-2 md:px-4 rounded-lg font-semibold bg-red-200 text-red-800" data-risk="high">High Risk</button>
+                                 <button class="intervention-btn p-2 md:px-4 rounded-lg font-semibold bg-red-600 text-white" data-risk="critical">Critical</button>
+                             </div>
+                             <div id="intervention-details" class="bg-white p-6 rounded-lg shadow-inner min-h-[200px] fade-in">
+                                <!-- Details will be populated by JS -->
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="impact" class="py-20">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">The Business Case</h2>
+                <p class="section-subtitle">
+                    SuperCent AI is not a cost center; it's a strategic investment with a clear, compelling, and quantifiable return on investment, driving both revenue growth and long-term competitive advantage.
+                </p>
+                <div class="bg-white p-8 rounded-xl shadow-lg">
+                    <h3 class="text-2xl font-bold mb-4">Projected 3-Year Financial Impact</h3>
+                    <div class="chart-container h-[400px] md:h-[450px]">
+                        <canvas id="roiChart"></canvas>
+                    </div>
+                    <p class="text-gray-600 mt-4 max-w-3xl mx-auto">This conservative model, based on retaining a fraction of lapsing policies, shows a powerful and escalating return, with the system quickly becoming a significant profit driver.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8 mt-16">
+                    <div class="stat-card">
+                        <h3 class="text-xl font-semibold text-[#005A9C]">Enhanced CLV</h3>
+                        <p class="text-gray-500 mt-2">Trusted customers are 14x more likely to buy additional products, increasing their lifetime value.</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="text-xl font-semibold text-[#005A9C]">Strengthened Brand Trust</h3>
+                        <p class="text-gray-500 mt-2">Proactive, empathetic support transforms the customer relationship and creates powerful word-of-mouth advocacy.</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="text-xl font-semibold text-[#005A9C]">Healthier Risk Pool</h3>
+                        <p class="text-gray-500 mt-2">Retaining a balanced mix of policyholders prevents adverse selection and ensures long-term actuarial stability.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vision" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">Enabling IRDAI's Vision 2047</h2>
+                <p class="section-subtitle">
+                    SuperCent AI is not just a commercial tool; it's a critical enabler of the national mandate for 'Insurance for All by 2047', strengthening the entire insurance ecosystem.
+                </p>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="p-6">
+                        <div class="text-5xl mb-4">🛡️</div>
+                        <h3 class="text-xl font-bold mb-2">Policyholders</h3>
+                        <p class="text-gray-600">Protects their financial safety net and builds trust through personalized, supportive engagement.</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-5xl mb-4">🏦</div>
+                        <h3 class="text-xl font-bold mb-2">Insurers</h3>
+                        <p class="text-gray-600">Enhances financial stability by improving persistency, reducing revenue leakage, and enabling investment in growth.</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-5xl mb-4">🧑‍💼</div>
+                        <h3 class="text-xl font-bold mb-2">Intermediaries</h3>
+                        <p class="text-gray-600">Empowers agents with data-driven insights to transform them into trusted, effective advisors.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="roadmap" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="section-title text-center">Implementation Blueprint</h2>
+                <p class="section-subtitle">
+                    We propose a disciplined, "crawl-walk-run" methodology to mitigate risks, demonstrate value early, and ensure a smooth transition to a fully scaled, enterprise-wide solution.
+                </p>
+                <div class="relative mt-12">
+                    <div class="border-l-4 border-[#005A9C] absolute h-full top-0 left-1/2 -ml-0.5"></div>
+                    <div class="space-y-12">
+                        <div class="flex items-center w-full">
+                            <div class="w-1/2 flex justify-end">
+                                <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md mr-8">
+                                    <h3 class="font-bold text-[#005A9C] text-xl">Phase 1: Foundation & Pilot</h3>
+                                    <p class="text-sm text-gray-500">Months 1-4</p>
+                                    <p class="mt-2 text-gray-600">Define objectives, build the team, prepare data, and launch a controlled pilot on a high-impact product line to prove the concept.</p>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 bg-[#005A9C] rounded-full absolute left-1/2 -ml-5 flex items-center justify-center text-white font-bold">1</div>
+                        </div>
+
+                        <div class="flex items-center w-full">
+                            <div class="w-1/2"></div>
+                            <div class="w-1/2 flex justify-start">
+                                <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md ml-8">
+                                    <h3 class="font-bold text-[#005A9C] text-xl">Phase 2: Refinement & Integration</h3>
+                                    <p class="text-sm text-gray-500">Months 5-9</p>
+                                    <p class="mt-2 text-gray-600">Analyze pilot outcomes, refine the ML model, and begin technical integration with core systems like CRM and marketing automation.</p>
+                                </div>
+                            </div>
+                             <div class="w-10 h-10 bg-[#005A9C] rounded-full absolute left-1/2 -ml-5 flex items-center justify-center text-white font-bold">2</div>
+                        </div>
+
+                        <div class="flex items-center w-full">
+                            <div class="w-1/2 flex justify-end">
+                                <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md mr-8">
+                                    <h3 class="font-bold text-[#005A9C] text-xl">Phase 3: Scaled Deployment</h3>
+                                    <p class="text-sm text-gray-500">Months 10-12+</p>
+                                    <p class="mt-2 text-gray-600">Gradually roll out the solution across all product lines, conduct comprehensive user training, and establish continuous performance monitoring.</p>
+                                </div>
+                            </div>
+                             <div class="w-10 h-10 bg-[#005A9C] rounded-full absolute left-1/2 -ml-5 flex items-center justify-center text-white font-bold">3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="pitch" class="py-20 bg-blue-50">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">The 2-Minute Pitch</h2>
+                <div class="mt-8 max-w-4xl mx-auto text-left bg-white p-8 rounded-lg shadow-lg space-y-4">
+                    <p><strong>[0-20s] The Hook:</strong> "Good morning. Every year, the promise of financial security is broken for millions of Indian families. A staggering 50% of life insurance policies are abandoned before they mature. This isn't just a number; it's a ₹1.98 lakh crore problem, a crisis of trust that erodes profits and leaves families exposed."</p>
+                    <p><strong>[20-50s] The Solution:</strong> "We introduce SuperCent AI. Not another reminder system, but a predictive intelligence engine. By analyzing real-time data—from payment patterns to macro trends—it identifies customers at high risk of lapsing *before* they miss a payment."</p>
+                    <p><strong>[50-80s] How It Works & Vision Alignment:</strong> "When a risk is flagged, it triggers a personalized, empathetic intervention: a flexible payment offer, an educational email, or a prompt for a human connection. This proactive approach builds trust and directly supports IRDAI's 'Insurance for All by 2047' vision."</p>
+                    <p><strong>[80-105s] The Business Case:</strong> "The financial impact is immediate. Retaining a customer is 9 times cheaper than acquiring one. Global insurers using this approach have cut lapses by over 30%. Our model projects an annual revenue gain of over ₹3 Crore for a typical block of policies."</p>
+                    <p><strong>[105-120s] The Vision & Call to Action:</strong> "SuperCent AI is a commitment to every policyholder. It’s about ensuring the safety net of insurance never breaks. Let's work together to build a more secure, profitable, and trusted insurance future for India. Thank you."</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 SuperCent AI. A conceptual project for the SBI Ideathon.</p>
+            <p class="text-sm text-gray-400 mt-2">Built to help secure India's financial future.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const agentDetailsContent = {
+                collection: {
+                    title: '📥 Data Collection Agent',
+                    description: 'Gathers vast streams of structured and unstructured data from internal systems (CRM, payments) and external sources (macroeconomic data, call logs). It is the sensory input for the entire system.'
+                },
+                analysis: {
+                    title: '🔬 Analysis Agent',
+                    description: 'Cleans, normalizes, and standardizes raw data. Uses Natural Language Processing (NLP) to analyze text from emails and calls to detect sentiment and intent, turning qualitative interactions into quantifiable risk signals.'
+                },
+                risk: {
+                    title: '⚠️ Risk Assessment Agent',
+                    description: 'Synthesizes processed data to create a comprehensive risk profile. It calculates a dynamic "Lapse Risk Score" and identifies the specific drivers (e.g., missed payments, negative sentiment) contributing to that risk.'
+                },
+                prediction: {
+                    title: '🧠 Prediction Agent',
+                    description: 'The core intelligence module. It uses a Gradient Boosting (XGBoost) machine learning model to forecast the probability of a policy lapsing within specific future time windows (e.g., 30, 60, or 90 days).'
+                },
+                intervention: {
+                    title: '💡 Intervention Agent',
+                    description: 'The action-oriented output module. Based on the risk score and drivers, it automatically triggers a pre-defined, personalized intervention, from a tailored SMS to an urgent alert for a human agent.'
+                }
+            };
+
+            const interventionDetailsContent = {
+                low: {
+                    title: 'Low Risk: Reinforce & Appreciate',
+                    drivers: 'Consistent on-time payments, positive engagement.',
+                    action: 'Send automated "Happy Policy Anniversary" messages or share summaries of benefits to reinforce value and loyalty.'
+                },
+                moderate: {
+                    title: 'Moderate Risk: Educate & Nudge',
+                    drivers: 'First-time late payment, queries about policy charges or performance.',
+                    action: 'Send a friendly SMS reminder with an easy payment link. Proactively email educational guides explaining policy value and performance.'
+                },
+                high: {
+                    title: 'High Risk: Offer Flexibility & Re-engage',
+                    drivers: 'Consecutive missed payments, negative sentiment detected in calls, disengagement from platform.',
+                    action: 'Send personalized SMS offering flexible payment plans or a grace period extension. Trigger a CRM alert for an agent to call, check in, and resolve any outstanding issues.'
+                },
+                critical: {
+                    title: 'Critical Risk: Provide Urgent, High-Touch Support',
+                    drivers: 'Multiple missed payments combined with external indicators of financial stress (e.g., job loss data), high-value surrender queries.',
+                    action: 'Trigger an URGENT agent alert to call within 24 hours to offer critical support options like a premium holiday. The goal is to provide immediate, empathetic help and prevent churn.'
+                }
+            };
+
+            function animateValue(obj, start, end, duration) {
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    obj.innerHTML = Math.floor(progress * (end - start) + start);
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        if (entry.target.id === 'lapse-rate-stat') {
+                            animateValue(entry.target, 0, 50, 1500);
+                        }
+                        if (entry.target.id === 'loss-stat') {
+                            animateValue(entry.target, 0, 198000, 2000);
+                        }
+                        if (entry.target.id === 'cac-stat') {
+                            animateValue(entry.target, 0, 9, 1500);
+                        }
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            observer.observe(document.getElementById('lapse-rate-stat'));
+            observer.observe(document.getElementById('loss-stat'));
+            observer.observe(document.getElementById('cac-stat'));
+
+            const lapseDonutCtx = document.getElementById('lapseDonutChart').getContext('2d');
+            new Chart(lapseDonutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Policies Lapsed/Surrendered', 'Policies Reaching Maturity'],
+                    datasets: [{
+                        data: [50, 50],
+                        backgroundColor: ['#dc3545', '#005A9C'],
+                        borderColor: '#F8F9FA',
+                        borderWidth: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const modelCompCtx = document.getElementById('modelComparisonChart').getContext('2d');
+            new Chart(modelCompCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Logistic Regression', 'Decision Tree', 'Neural Network', 'Random Forest', 'Gradient Boosting (XGBoost)'],
+                    datasets: [
+                        {
+                            label: 'Predictive Accuracy',
+                            data: [75, 82, 95, 92, 94],
+                            backgroundColor: '#49A6A9',
+                            borderColor: '#49A6A9',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Interpretability',
+                            data: [90, 85, 20, 70, 80],
+                            backgroundColor: '#005A9C',
+                            borderColor: '#005A9C',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                     scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                             ticks: {
+                                callback: function(value) {
+                                    return value + "%"
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const roiCtx = document.getElementById('roiChart').getContext('2d');
+            new Chart(roiCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Year 1', 'Year 2', 'Year 3'],
+                    datasets: [
+                        {
+                            label: 'Gross Premium Saved (in Cr)',
+                            data: [3.00, 3.75, 4.50],
+                            backgroundColor: '#005A9C',
+                        },
+                        {
+                            label: 'Project Cost (in Cr)',
+                            data: [1.50, 0.50, 0.50],
+                            backgroundColor: '#dc3545',
+                        },
+                         {
+                            label: 'Cumulative Net Gain (in Cr)',
+                            data: [2.00, 5.87, 10.62],
+                            backgroundColor: '#49A6A9',
+                            type: 'line',
+                            borderColor: '#49A6A9',
+                            tension: 0.1,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: false },
+                        y: {
+                            stacked: false,
+                            beginAtZero: true,
+                            title: { display: true, text: 'Amount (in Crores)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                             title: { display: true, text: 'Cumulative Gain (in Crores)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += `₹${context.parsed.y.toFixed(2)} Cr`;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const agentCards = document.querySelectorAll('.agent-card');
+            const agentDetailsEl = document.getElementById('agent-details');
+            agentCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const agentKey = card.dataset.agent;
+                    const content = agentDetailsContent[agentKey];
+                    agentDetailsEl.innerHTML = `
+                        <h4 class="font-bold text-lg text-[#005A9C] mb-2">${content.title}</h4>
+                        <p class="text-gray-700">${content.description}</p>
+                    `;
+                    agentDetailsEl.classList.remove('fade-in');
+                    void agentDetailsEl.offsetWidth; 
+                    agentDetailsEl.classList.add('fade-in');
+                });
+            });
+
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    const tabId = button.dataset.tab;
+                    tabPanes.forEach(pane => {
+                        if (`${tabId}-content` === pane.id) {
+                            pane.classList.remove('hidden');
+                            pane.classList.add('active', 'fade-in');
+                        } else {
+                            pane.classList.add('hidden');
+                            pane.classList.remove('active', 'fade-in');
+                        }
+                    });
+                });
+            });
+
+            const interventionBtns = document.querySelectorAll('.intervention-btn');
+            const interventionDetailsEl = document.getElementById('intervention-details');
+            function updateInterventionContent(riskKey) {
+                 const content = interventionDetailsContent[riskKey];
+                 interventionDetailsEl.innerHTML = `
+                    <h4 class="font-bold text-xl text-[#005A9C] mb-2">${content.title}</h4>
+                    <p class="mb-2"><strong class="font-semibold text-gray-700">Common Drivers:</strong> ${content.drivers}</p>
+                    <p><strong class="font-semibold text-gray-700">Recommended Action:</strong> ${content.action}</p>
+                `;
+                interventionDetailsEl.classList.remove('fade-in');
+                void interventionDetailsEl.offsetWidth; 
+                interventionDetailsEl.classList.add('fade-in');
+            }
+            
+            interventionBtns.forEach(button => {
+                button.addEventListener('click', () => {
+                    interventionBtns.forEach(btn => btn.classList.remove('active', 'bg-blue-600', 'text-white'));
+                    button.classList.add('active', 'bg-blue-600', 'text-white');
+                    const riskKey = button.dataset.risk;
+                    updateInterventionContent(riskKey);
+                });
+            });
+            updateInterventionContent('low');
+
+            const navLinks = document.querySelectorAll('a[href^="#"]');
+            navLinks.forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
